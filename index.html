@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề ôn tập Tuần 8</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header-marquee {
+            width: 100%;
+            overflow: hidden;
+            background-color: #f0f8ff;
+            padding: 10px 0;
+        }
+
+        .header-marquee marquee {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #000080; /* Màu xanh đậm (darkblue) */
+            text-align: center;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0056b3;
+        }
+
+        #quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .question-block h3 {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .options label:hover {
+            background: #e9ecef;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .hint-btn {
+            background: #f0f0f0;
+            color: #555;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .hint {
+            display: none;
+            font-style: italic;
+            color: #0056b3;
+            background: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        #navigation-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            background-color: #007bff; /* Nút chính (Nộp bài) */
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #review-btn {
+            background-color: #28a745; /* Nút Xem lại (Xanh lá) */
+        }
+        #review-btn:hover {
+            background-color: #218838;
+        }
+
+        #retry-btn {
+            background-color: #ffc107; /* Nút Làm lại (Vàng) */
+            color: #333;
+        }
+        #retry-btn:hover {
+            background-color: #e0a800;
+        }
+
+        #results-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #e6f7ff;
+            border: 1px solid #b3e0ff;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #score {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #0056b3;
+        }
+
+        #feedback-summary {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+
+        #feedback-details {
+            text-align: left;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff;
+            border-radius: 5px;
+        }
+
+        #feedback-details p {
+            margin: 10px 0;
+            color: #d9534f; /* Màu đỏ cho lưu ý */
+        }
+
+        /* Lớp CSS cho chức năng xem lại */
+        .correct-answer {
+            background: #d4edda !important; /* Xanh lá nhạt */
+            color: #155724;
+            font-weight: bold;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect-answer {
+            background: #f8d7da !important; /* Đỏ nhạt */
+            color: #721c24;
+            font-weight: bold;
+            border: 1px solid #f5c6cb;
+        }
+
+        .selected-incorrect {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-marquee">
+        <marquee behavior="scroll" direction="left">
+            <b>Design by cô Thuỳ Vinh</b>
+        </marquee>
+    </div>
+
+    <h1>Đề ôn tập cuối tuần 8</h1>
+
+    <div id="quiz-container">
+        </div>
+
+    <div id="navigation-buttons">
+        <button id="submit-btn">Nộp bài</button>
+    </div>
+
+    <div id="results-container">
+        <p id="score">Kết quả của bạn</p>
+        <p id="feedback-summary">Lưu ý cho các câu sai:</p>
+        <div id="feedback-details">
+            </div>
+        <button id="review-btn">Xem lại bài</button>
+        <button id="retry-btn">Làm lại bài</button>
+    </div>
+
+    <script>
+        // Dữ liệu câu hỏi trích từ file CT TUAN 8.doc (Phần 1)
+        const quizData = [
+            {
+                question: "Câu 1: Tìm 1 số mà khi nhân số đó với bất kì số tự nhiên nào ta cũng nhận được kết quả là 0. Số đó là:",
+                options: ["A. 0", "B. 1", "C. 2", "D. 10"],
+                answer: "A. 0",
+                hint: "Số 0 nhân với bất kỳ số nào cũng bằng 0.",
+                [cite_start]feedback: "Câu 1: Em cần nhớ lại tính chất của số 0 trong phép nhân: Bất kỳ số nào nhân với 0 cũng bằng 0. [cite: 1]"
+            },
+            {
+                question: "Câu 2: Số thích hợp điền vào chỗ chấm để …. × 9 + 10 = 82 là:",
+                options: ["A. 8", "B. 7", "C. 6", "D. 5"],
+                answer: "A. 8",
+                hint: "Đây là bài toán tìm X. (X × 9) = 82 - 10. Tìm kết quả của (82 - 10) rồi chia cho 9.",
+                [cite_start]feedback: "Câu 2: Để tìm số còn thiếu, em làm ngược lại: (82 - 10) = 72. Sau đó lấy 72 : 9 = 8. [cite: 2, 3]"
+            },
+            {
+                question: "Câu 3: Rót 40 lít nước vào 8 chai nước như nhau. Mỗi chai đựng số lít nước là:",
+                options: ["A. 7l", "B. 6l", "C. 4l", "D. 5l"],
+                answer: "D. 5l",
+                hint: "Em thực hiện phép chia 40 cho 8.",
+                feedback: "Câu 3: Để biết mỗi chai đựng bao nhiêu lít, em lấy tổng số lít nước (40) chia cho tổng số chai (8). [cite_start]40 : 8 = 5l. [cite: 3, 4]"
+            },
+            {
+                question: "Câu 4: Số thích hợp điền vào ô trống là: ? : 9 = 13 + 77 - 90",
+                options: ["A. 0", "B. 18", "C. 36", "D. 45"],
+                answer: "A. 0",
+                hint: "Em tính kết quả của vế phải (13 + 77 - 90) trước. Sau đó, tìm số bị chia.",
+                feedback: "Câu 4: Ta tính vế phải trước: 13 + 77 - 90 = 90 - 90 = 0. Phép tính trở thành ? [cite_start]: 9 = 0. Số 0 chia cho bất kỳ số nào (khác 0) cũng bằng 0. Vậy số cần tìm là 0. [cite: 4, 5]"
+            },
+            {
+                question: "Câu 5: Cô giáo chia đều 48 quyển vở cho 9 bạn. Sau khi chia, cô giáo còn thừa bao nhiêu quyển vở?",
+                options: ["A. 39 quyển vở", "B. 5 quyển vở", "C. 3 quyển vở", "D. 0 quyển vở"],
+                answer: "C. 3 quyển vở",
+                hint: "Đây là phép chia có dư. Em xem 48 chia cho 9 được mấy và dư mấy.",
+                [cite_start]feedback: "Câu 5: Em thực hiện phép chia 48 : 9. Ta có 9 × 5 = 45. 48 - 45 = 3. Vậy 48 chia 9 được 5 và dư 3. Số vở còn thừa là 3 quyển. [cite: 6, 7]"
+            },
+            {
+                question: "Câu 6: Tích của hai số là 6. Nếu giữ nguyên thừa số thứ nhất và gấp thừa số thứ hai lên 6 lần thì tích mới là:",
+                options: ["A. 1", "B. 0", "C. 36", "D. 6"],
+                answer: "C. 36",
+                hint: "Gọi hai số là a và b, ta có a × b = 6. Tích mới là a × (b × 6). Em hãy sắp xếp lại phép tính.",
+                [cite_start]feedback: "Câu 6: Tích cũ là (a × b) = 6. Tích mới là a × (b × 6) = (a × b) × 6. Em chỉ cần lấy tích cũ (6) nhân với 6, kết quả là 36. [cite: 8]"
+            },
+            {
+                question: "Câu 7: Hôm qua cửa hàng bán được 72kg táo. Hôm nay số táo cửa hàng bán được giảm đi 9 lần so với hôm qua. Vậy hôm nay cửa hàng bán được số kg táo là:",
+                options: ["A. 7kg táo", "B. 8kg táo", "C. 9kg táo", "D. 10kg táo"],
+                answer: "B. 8kg táo",
+                hint: "Muốn 'giảm đi 9 lần', em thực hiện phép tính gì?",
+                feedback: "Câu 7: 'Giảm đi 9 lần' nghĩa là em thực hiện phép chia. [cite_start]Em lấy 72 : 9 = 8. Hôm nay cửa hàng bán được 8kg táo. [cite: 9, 10]"
+            },
+            {
+                question: "Câu 8: Gia đình An chỉ ăn mì tôm vào bữa sáng và mỗi bữa sáng ăn 6 gói mì tôm. Vậy một thùng có 30 gói mì tôm đủ cho gia đình An ăn trong mấy ngày?",
+                options: ["A. 24 ngày", "B. 1 tuần", "C. 6 ngày", "D. 5 ngày"],
+                answer: "D. 5 ngày",
+                hint: "Em lấy tổng số gói mì trong thùng chia cho số gói mì ăn mỗi ngày.",
+                feedback: "Câu 8: Để tìm số ngày, em lấy tổng số gói mì (30) chia cho số gói ăn mỗi ngày (6). [cite_start]30 : 6 = 5. Gia đình An ăn đủ trong 5 ngày. [cite: 11, 12]"
+            },
+            {
+                question: "Câu 9: Phép tính nào dưới đây đúng?",
+                options: ["A. 14 : 2 = 5", "B. 14 : 2 = 6", "C. 14 : 2 = 7", "D. 14 : 2 = 8"],
+                answer: "C. 14 : 2 = 7",
+                hint: "Em hãy nhẩm lại bảng cửu chương 2.",
+                [cite_start]feedback: "Câu 9: Em cần ôn lại bảng chia 2. 14 : 2 = 7 vì 2 × 7 = 14. [cite: 13, 14]"
+            },
+            {
+                [cite_start]// Câu 10 trong file gốc là câu hỏi hình ảnh 4 x ? = 48 [cite: 14]
+                question: "Câu 10: Số thích hợp điền vào dấu hỏi chấm (thay cho hình ảnh 4 x ? = 48) là?",
+                options: ["A. 16", "B. 10", "C. 14", "D. 12"],
+                answer: "D. 12",
+                hint: "Muốn tìm thừa số chưa biết, em lấy tích (48) chia cho thừa số đã biết (4).",
+                [cite_start]feedback: "Câu 10: Phép tính là 4 × ? = 48. Em cần tìm thừa số chưa biết. Em lấy 48 : 4 = 12. [cite: 14, 15]"
+            }
+        ];
+
+        let currentQuizData = [];
+        let userAnswers = {}; // Lưu trữ câu trả lời của người dùng để xem lại
+
+        const quizContainer = document.getElementById('quiz-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreEl = document.getElementById('score');
+        const feedbackDetails = document.getElementById('feedback-details');
+        const reviewBtn = document.getElementById('review-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const navButtons = document.getElementById('navigation-buttons');
+
+        // Hàm xáo trộn mảng (Fisher-Yates shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Hàm xây dựng giao diện bài trắc nghiệm
+        function buildQuiz() {
+            // Xóa nội dung cũ
+            quizContainer.innerHTML = '';
+            userAnswers = {};
+            
+            // Xáo trộn câu hỏi và gán vào mảng hiện tại
+            currentQuizData = shuffleArray([...quizData]);
+
+            currentQuizData.forEach((item, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'question-block';
+                
+                const questionTitle = document.createElement('h3');
+                // Tạm thời bỏ "Câu X:" vì đã xáo trộn
+                questionTitle.textContent = item.question.substring(item.question.indexOf(":") + 1).trim(); 
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+
+                item.options.forEach(option => {
+                    const label = document.createElement('label');
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `question${index}`;
+                    radio.value = option;
+                    
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(option));
+                    optionsDiv.appendChild(label);
+                });
+
+                const hintBtn = document.createElement('button');
+                hintBtn.className = 'hint-btn';
+                hintBtn.textContent = 'Gợi ý';
+                hintBtn.dataset.hintId = `hint${index}`;
+
+                const hintDiv = document.createElement('div');
+                hintDiv.className = 'hint';
+                hintDiv.id = `hint${index}`;
+                hintDiv.textContent = item.hint;
+
+                questionBlock.appendChild(questionTitle);
+                questionBlock.appendChild(optionsDiv);
+                questionBlock.appendChild(hintBtn);
+                questionBlock.appendChild(hintDiv);
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+
+        // Hàm hiển thị gợi ý
+        quizContainer.addEventListener('click', function(e) {
+            if (e.target.classList.contains('hint-btn')) {
+                const hintId = e.target.dataset.hintId;
+                const hintDiv = document.getElementById(hintId);
+                if (hintDiv.style.display === 'block') {
+                    hintDiv.style.display = 'none';
+                    e.target.textContent = 'Gợi ý';
+                } else {
+                    hintDiv.style.display = 'block';
+                    e.target.textContent = 'Ẩn gợi ý';
+                }
+            }
+        });
+
+        // Hàm chấm điểm
+        function showResults() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            let feedbackHTML = '';
+            
+            userAnswers = {}; // Đặt lại câu trả lời
+
+            currentQuizData.forEach((item, index) => {
+                const selectedRadio = document.querySelector(`input[name="question${index}"]:checked`);
+                
+                if (selectedRadio) {
+                    const selectedValue = selectedRadio.value;
+                    userAnswers[index] = selectedValue; // Lưu câu trả lời
+                    
+                    if (selectedValue === item.answer) {
+                        correctCount++;
+                    } else {
+                        wrongCount++;
+                        feedbackHTML += `<p>${item.feedback}</p>`;
+                    }
+                } else {
+                    wrongCount++;
+                    userAnswers[index] = null; // Người dùng không chọn
+                    feedbackHTML += `<p><b>Câu hỏi về "${item.question.substring(7, 30)}..."</b> (chưa trả lời): ${item.feedback}</p>`;
+                }
+            });
+
+            scoreEl.textContent = `Kết quả: ${correctCount} câu đúng / ${wrongCount} câu sai (Tổng số: ${currentQuizData.length} câu)`;
+
+            if (feedbackHTML === '') {
+                feedbackDetails.innerHTML = '<p style="color: green;">Chúc mừng! Em đã làm đúng tất cả các câu!</p>';
+            } else {
+                feedbackDetails.innerHTML = feedbackHTML;
+            }
+
+            resultsContainer.style.display = 'block';
+            navButtons.style.display = 'none'; // Ẩn nút Nộp bài
+        }
+
+        // Hàm xem lại bài
+        function reviewAnswers() {
+            const allRadioButtons = quizContainer.querySelectorAll('input[type="radio"]');
+            allRadioButtons.forEach(radio => radio.disabled = true); // Vô hiệu hóa các lựa chọn
+
+            currentQuizData.forEach((item, index) => {
+                const radios = document.getElementsByName(`question${index}`);
+                const labels = quizContainer.querySelectorAll(`input[name="question${index}"]`);
+                
+                labels.forEach(radio => {
+                    const label = radio.parentElement;
+                    
+                    if (radio.value === item.answer) {
+                        // Đây là đáp án đúng
+                        label.classList.add('correct-answer');
+                    }
+                    
+                    // Kiểm tra câu trả lời của người dùng
+                    if (userAnswers[index] && userAnswers[index] === radio.value) {
+                        // Đây là đáp án người dùng đã chọn
+                        if (userAnswers[index] !== item.answer) {
+                            // Người dùng chọn sai
+                            label.classList.add('selected-incorrect');
+                            // Đáp án đúng đã được tô màu xanh ở trên, nhưng nếu chọn sai, ta tô đỏ nó
+                            // Tìm lại đáp án đúng và tô đỏ (hoặc một màu khác)
+                            const correctLabel = Array.from(labels).find(r => r.value === item.answer).parentElement;
+                            correctLabel.classList.remove('correct-answer'); // Xóa màu xanh
+                            correctLabel.classList.add('incorrect-answer'); // Thêm màu đỏ
+                        }
+                    }
+                });
+            });
+
+            // Ẩn các nút gợi ý khi xem lại
+            const hintButtons = quizContainer.querySelectorAll('.hint-btn');
+            hintButtons.forEach(btn => btn.style.display = 'none');
+            const hintDivs = quizContainer.querySelectorAll('.hint');
+            hintDivs.forEach(div => div.style.display = 'none');
+        }
+
+        // Hàm làm lại bài
+        function retryQuiz() {
+            resultsContainer.style.display = 'none';
+            navButtons.style.display = 'block';
+            buildQuiz(); // Xây dựng lại quiz (đã bao gồm xáo trộn)
+        }
+
+        // Gắn sự kiện cho các nút
+        submitBtn.addEventListener('click', showResults);
+        reviewBtn.addEventListener('click', reviewAnswers);
+        retryBtn.addEventListener('click', retryQuiz);
+
+        // Bắt đầu xây dựng bài quiz khi tải trang
+        document.addEventListener('DOMContentLoaded', buildQuiz);
+    </script>
+
+</body>
+</html>
